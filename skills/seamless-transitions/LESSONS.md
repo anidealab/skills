@@ -1,0 +1,6 @@
+# Lessons: seamless transitions
+
+Where the skill let a job down, and the rule that came of it. Add your own lines at the end.
+
+- **The move replayed on a phone.** On an iPhone, a door's page opened smoothly, then, as the page finished loading, its drawing restarted and played a second time. The homepage's stage showed the start of the same drawing the page then drew from nothing. On a computer you point at a door first, so its scene has finished before the click and the replay reads as the page playing; a phone has no pointing, so the stage switched scene mid-play at `pageswap`. The rule now: land with what the old sheet showed already drawn. Also seen in WebKit: a resize mid-move (iOS Safari's toolbar coming back) skips the transition, so it jumps to the end; nothing can stop that, so make sure nothing replays after a jump either.
+- **Motion running as the move ends restarts on an iPhone.** With the drawing carried across, the page's headings and drawing still restarted part way through as the move ended. Playwright's WebKit played them once, so the engine check missed it: iPhone Safari seems to restart motion that's running when the move ends. The rule now: nothing on the arriving page moves until the transition has finished (hold its words with a class, pause its animations, start both on `finished`). Only a real phone shows this.

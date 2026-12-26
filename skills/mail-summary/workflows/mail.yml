@@ -1,0 +1,76 @@
+# Read and send from any mailbox in mailboxes.json (the mail-summary skill). Started by hand or by an agent.
+# Copy to .github/workflows/ in the same repo. A send is plain text from a file saved in the repo; a copy then goes
+# in the mailbox's Sent folder. Add your mailboxes to the mailbox choices below.
+name: Mail
+
+on:
+  workflow_dispatch:
+    inputs:
+      mailbox:
+        description: "Which mailbox (as in mailboxes.json)"
+        required: true
+      action:
+        description: "list, read or send"
+        type: choice
+        default: list
+        options: [list, read, send]
+      folder:
+        description: "list/read: the folder"
+        default: INBOX
+      count:
+        description: "list/read: how many, newest first"
+        default: "20"
+      search:
+        description: "list/read: text in the subject or sender"
+        default: ""
+      file:
+        description: "send: repo path of the saved email"
+        default: ""
+      to:
+        description: "send: To, comma-separated"
+        default: ""
+      cc:
+        description: "send: Cc"
+        default: ""
+      bcc:
+        description: "send: blind copy (none for no copy)"
+        default: none
+      subject:
+        description: "send: Subject"
+        default: ""
+      from_name:
+        description: "send: the sender's display name"
+        default: ""
+
+env:
+  SKILL_DIR: skills/mail-summary  # where the mail-summary folder sits in this repo
+
+permissions:
+  contents: read
+
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: ${{ inputs.action }}
+        env:
+          MAIL_SECRETS: ${{ toJSON(secrets) }}
+          MAILBOX: ${{ inputs.mailbox }}
+          ACTION: ${{ inputs.action }}
+          FOLDER: ${{ inputs.folder }}
+          COUNT: ${{ inputs.count }}
+          SEARCH: ${{ inputs.search }}
+          FILE: ${{ inputs.file }}
+          TO: ${{ inputs.to }}
+          CC: ${{ inputs.cc }}
+          BCC: ${{ inputs.bcc != 'none' && inputs.bcc || '' }}
+          SUBJECT: ${{ inputs.subject }}
+          FROM_NAME: ${{ inputs.from_name }}
+        run: |
+          if [ "$ACTION" = send ]; then
+            python3 "$SKILL_DIR"/mail.py send --mailbox "$MAILBOX" --file "$FILE" --to "$TO" --cc "$CC" --bcc "$BCC" --subject "$SUBJECT" --from-name "$FROM_NAME"
+          else
+            python3 "$SKILL_DIR"/mail.py "$ACTION" --mailbox "$MAILBOX" --folder "$FOLDER" --count "$COUNT" --search "$SEARCH"
+          fi

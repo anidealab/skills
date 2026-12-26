@@ -1,0 +1,38 @@
+# The daily mail summary (the mail-summary skill): one email a day about every mailbox in mailboxes.json.
+# Copy to .github/workflows/ in a private repo that holds the mail-summary folder. Secrets: one per mailbox,
+# named as its password_env, and ANTHROPIC_API_KEY for the gists. The time is UTC: 20:30 UTC is 07:30 in Sydney.
+name: Mail summary
+
+on:
+  schedule:
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+    inputs:
+      to:
+        description: "Send it here instead (to test); empty for the usual address"
+        default: ""
+
+env:
+  SKILL_DIR: skills/mail-summary  # where the mail-summary folder sits in this repo
+
+permissions:
+  contents: read
+
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The Anthropic SDK, for the gists (the summary still goes without it)
+        run: pip install --quiet anthropic || echo "::warning::anthropic didn't install; the summary goes without gists"
+      - name: Summarise and send
+        env:
+          MAIL_SECRETS: ${{ toJSON(secrets) }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TO: ${{ inputs.to }}
+        run: python3 "$SKILL_DIR"/summary.py ${TO:+--to "$TO"}

@@ -1,0 +1,12 @@
+{
+  "owner_name": "Sam",
+  "about_owner": "Sam runs a small bakery and a weekend market stall.",
+  "timezone": "Australia/Sydney",
+  "summary_to": "sam@example.com",
+  "summary_from": "hello@example.com",
+  "model": "claude-opus-5-5",
+  "mailboxes": [
+    { "address": "hello@example.com", "imap": "imap.example.com", "smtp": "smtp.example.com", "password_env": "MAIL_PASSWORD_HELLO" },
+    { "address": "sam.example@gmail.com", "imap": "imap.gmail.com", "smtp": "smtp.gmail.com", "password_env": "MAIL_PASSWORD_GMAIL" }
+  ]
+}

@@ -1,0 +1,5 @@
+<!-- What goes in the head of each page that takes part, before anything else that paints. On a card's page, as below. On the homepage, expect the element just after the cards (e.g. #more, so they are all on the page before the first frame) and prerender ".card[data-move]". -->
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<link rel="expect" href="#vt-sheet" blocking="render">
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[href=\"/\"]"},"eagerness":"moderate"}]}</script>
+<script>/* move.js, inlined */</script>

@@ -1,0 +1,15 @@
+{
+  "name": "anidealab",
+  "owner": { "name": "AnIdeaLab", "email": "hello@anidealab.com" },
+  "metadata": { "description": "Free skills for Claude and other AI agents, from AnIdeaLab" },
+  "plugins": [
+    {
+      "name": "anidealab-skills",
+      "source": "./",
+      "strict": false,
+      "description": "Seven free skills: task notes that carry a job from one chat to the next, one daily email about all your mailboxes, pages that block fetches, pictures, video and sound from fal.ai, and three for making websites",
+      "homepage": "https://anidealab.com/skills",
+      "license": "MIT"
+    }
+  ]
+}

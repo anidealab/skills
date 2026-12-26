@@ -1,0 +1,97 @@
+# Page fetch: opens public web pages in the real Chrome (or Edge) on the owner's own computer, through a
+# self-hosted GitHub Actions runner there, for agents whose own requests a site blocks (a 403, a bot check).
+# The results go to the branch fetch/<run id> in this repository, and to the run's artifact for 3 days.
+# How to use it: the page-fetch skill's SKILL.md. Public pages only: it never signs in.
+#
+# Set up: copy this file to .github/workflows/page-fetch.yml in a PRIVATE repository that holds the
+# page-fetch folder, set SKILL_DIR below to where that folder is, and give the repository a self-hosted
+# runner on the owner's computer. On a Mac or Linux where Python's command is python3, change
+# "python {0}" to "python3 {0}" under defaults.
+name: Page fetch
+run-name: "Page fetch: ${{ inputs.urls }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "The web addresses to fetch, separated by spaces or new lines"
+        required: true
+      files:
+        description: "Extensions of linked files to download too (comma-separated; empty for none)"
+        default: "pdf,csv,xlsx,xls,xlsm,ods,zip,json,xml,txt,docx,doc,pptx,glb,gltf,obj,fbx,stl,usdz,mp3,wav,mp4"
+      wait:
+        description: "Extra seconds after each page loads, for bot checks and late scripts"
+        default: "6"
+
+permissions:
+  contents: write   # to push the results to fetch/<run id>
+
+env:
+  SKILL_DIR: skills/page-fetch   # where the page-fetch folder is in this repository
+
+defaults:
+  run:
+    shell: python {0}
+
+jobs:
+  fetch:
+    runs-on: self-hosted
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Fetch
+        env:
+          URLS: ${{ inputs.urls }}
+          FILES: ${{ inputs.files }}
+          WAIT: ${{ inputs.wait }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          import os, subprocess, sys
+          try:
+              import playwright  # noqa: F401
+          except ImportError:
+              subprocess.run([sys.executable, "-m", "pip", "install", "playwright"])  # if this fails, install it by hand once
+          out = os.path.join(os.environ["RUNNER_TEMP"], "fetch-" + os.environ["RUN_ID"])
+          urls = os.path.join(os.environ["RUNNER_TEMP"], "fetch-" + os.environ["RUN_ID"] + ".txt")
+          with open(urls, "w", encoding="utf-8") as fh:
+              fh.write("\n".join(os.environ["URLS"].split()))
+          # Its own browser profile, kept between runs (cookies from passed bot checks), never the owner's everyday one.
+          profile = os.path.join(os.path.expanduser("~"), "page-fetch-profile")
+          script = os.path.join(os.environ["SKILL_DIR"], "page_fetch.py")
+          subprocess.run([sys.executable, script, "--out", out, "--list", urls, "--files", os.environ["FILES"],
+                          "--wait", os.environ["WAIT"], "--profile", profile])
+          if not os.path.exists(os.path.join(out, "index.md")):
+              sys.exit("page_fetch.py wrote no index")
+
+      - name: Push the results to fetch/${{ github.run_id }}
+        env:
+          RUN_ID: ${{ github.run_id }}
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
+        run: |
+          import os, subprocess, sys
+          os.chdir(os.path.join(os.environ["RUNNER_TEMP"], "fetch-" + os.environ["RUN_ID"]))
+          who = ["-c", "user.name=page-fetch", "-c", "user.email=page-fetch@users.noreply.github.com", "-c", "core.autocrlf=false"]
+          git = lambda *a: subprocess.run(["git", *who, *a], check=True)
+          git("init", "-q")
+          git("add", "-A")
+          git("commit", "-q", "-m", "Page fetch, run " + os.environ["RUN_ID"])
+          host = os.environ["SERVER"].split("://", 1)[1]
+          git("push", "-q", f"https://x-access-token:{os.environ['TOKEN']}@{host}/{os.environ['REPO']}.git",
+              "HEAD:refs/heads/fetch/" + os.environ["RUN_ID"])
+          print(open("index.md", encoding="utf-8").read())
+          print(f"Read it: git fetch origin fetch/{os.environ['RUN_ID']} && git archive FETCH_HEAD | tar -x -C <folder>")
+
+      - name: Attach the results to the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fetch-${{ github.run_id }}
+          path: ${{ runner.temp }}/fetch-${{ github.run_id }}
+          retention-days: 3
+          if-no-files-found: ignore
+
+# Made by AnIdeaLab (https://anidealab.com). More free skills: https://anidealab.com/skills
