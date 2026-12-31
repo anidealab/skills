@@ -1,12 +1,11 @@
 # Free skills for Claude and other AI agents
 
-Seven free skills we made for our own AI agents at [AnIdeaLab](https://anidealab.com), for Claude Code, Codex, Cursor and any agent that reads a `SKILL.md`. Each is a folder of plain Markdown, some with a small script.
+Six free skills we made for our own AI agents at [AnIdeaLab](https://anidealab.com), for Claude Code, Codex, Cursor and any agent that reads a `SKILL.md`. Each is a folder of plain Markdown, some with a small script.
 
 | Skill | What your agent can do with it |
 |---|---|
 | [task-note](skills/task-note/SKILL.md) | Keep one note per job, so a new chat carries on where the last one stopped. Paste the note's path and say "continue" |
 | [mail-summary](skills/mail-summary/SKILL.md) | Send you one email a day about all your mailboxes, with what needs you at the top. Read and send from any of them |
-| [page-fetch](skills/page-fetch/SKILL.md) | Open public web pages that block its own fetches, in the real Chrome or Edge on your computer |
 | [fal](skills/fal/SKILL.md) | Make images, video, sound, voices and 3D with any model on fal.ai, on your own key, under a spending cap you set |
 | [making-websites](skills/making-websites/SKILL.md) | Make a new website or redesign one, step by step, starting with a talk about what you want |
 | [site-uplift](skills/site-uplift/SKILL.md) | Give a website a better look and feel, and keep what it says and what works |
@@ -27,7 +26,7 @@ One skill by itself:
 npx skills add AnIdeaLab/skills --skill task-note
 ```
 
-**Claude Code,** all seven as one plugin:
+**Claude Code,** all six as one plugin:
 
 ```
 /plugin install anidealab-skills --marketplace AnIdeaLab/skills

@@ -7,7 +7,7 @@
       "name": "anidealab-skills",
       "source": "./",
       "strict": false,
-      "description": "Seven free skills: task notes that carry a job from one chat to the next, one daily email about all your mailboxes, pages that block fetches, pictures, video and sound from fal.ai, and three for making websites",
+      "description": "Six free skills: task notes that carry a job from one chat to the next, one daily email about all your mailboxes, pictures, video and sound from fal.ai, and three for making websites",
       "homepage": "https://anidealab.com/skills",
       "license": "MIT"
     }
